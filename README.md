@@ -1,18 +1,17 @@
-# H/P Bloggey setup notes
+# H/P Bloggey
 
-## Supabase schema required
+## Vercel
+Choose Next.js framework preset and redeploy `main`; Vercel runs `npm run build`.
 
-Run `supabase/migrations/202612020001_private_blogs.sql` in the Supabase SQL Editor before using blogs. It creates row-level security policies, posts, owner-only publishing, password-hashed private blogs, and an RPC to unlock a private blog for authenticated visitors. Private blog post bodies are returned only after the password succeeds; passwords are stored as bcrypt hashes and never returned to the browser.
+## Supabase setup (required)
+Run both SQL files, in order, from `supabase/migrations/` in Supabase SQL Editor. The first creates blogs/posts and password-protected private blogs. The second enables categories, likes/favourites, member dashboard counts, column-restricted blog listing (so password hashes cannot be selected), and verified-email database checks.
 
-## Required Vercel variables
+Enable email confirmation in Supabase Auth. Create and confirm a test account before expecting creation or posting to work. Private blog posts are returned only after an authenticated visitor supplies the blog password; stored blog passwords are bcrypt hashes.
 
+The signup includes a small arithmetic check and a hidden honeypot field as makeshift bot friction. This is not strong anti-bot protection and can be bypassed; enable Cloudflare Turnstile for production if available.
+
+## Vercel variables
 - `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publishable/anon key)
-- `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
-- `TURNSTILE_SECRET_KEY` (secret, server-only)
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
-Enable Supabase email confirmation and configure the production redirect URL in Supabase Auth URL Configuration. Email confirmation is enforced by Supabase Auth and verified-email database checks. Configure a Cloudflare Turnstile site/widget for your domain and put the site key and secret into Vercel. Without those Turnstile keys, sign-up intentionally fails closed.
-
-The account dashboard shows email status and personal blog counts; authenticated users can create blogs and publish to their own blogs after email verification. Private blogs are discoverable to signed-in users and require the password to read posts.
-
-No admin password is embedded in client code. Do not reuse credentials disclosed in conversation. Review the legal pages before launch. The database migration is a prerequisite; deploying code without it shows a database setup error.
+The previous code expected Turnstile variables; the current form uses the makeshift human check so sign-up does not require Turnstile configuration. Configure provider email redirects in Supabase Auth URL Configuration to match the deployed Vercel domain.
